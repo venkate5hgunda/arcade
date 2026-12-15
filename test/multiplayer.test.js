@@ -1105,6 +1105,16 @@ test('lobby progressively reveals only the chosen flow and connected room contro
     assert.ok(found, `${label} should be visible`);
     return found.children.find((child) => child.tag === 'input');
   };
+  // Node 21+ exposes a built-in sessionStorage that survives between tests. Rooms
+  // persist checkpoints there, so isolate the lobby flow with an empty stub like
+  // the checkpoint tests do; otherwise a restored room replaces the join view.
+  const previousStorage = globalThis.sessionStorage;
+  const storage = new Map();
+  globalThis.sessionStorage = {
+    setItem(key, value) { storage.set(key, String(value)); },
+    getItem(key) { return storage.get(key) ?? null; },
+    removeItem(key) { storage.delete(key); },
+  };
   const host = new MultiplayerRoom();
   const guest = new MultiplayerRoom();
   try {
@@ -1220,6 +1230,8 @@ test('lobby progressively reveals only the chosen flow and connected room contro
       'expanded auxiliary sections survive room updates');
     assert.doesNotMatch(visible(hostView), /Chess \(2–2 players\)/);
     assert.doesNotMatch(visible(hostView), /Invite another guest/);
+    // The host checkpoint is in the stub; clear it so secondGuest starts as a fresh joiner.
+    storage.clear();
     const secondGuest = new MultiplayerRoom();
     const secondView = new ElementStub();
     try {
@@ -1301,6 +1313,8 @@ test('lobby progressively reveals only the chosen flow and connected room contro
     globalThis.document = previousDocument;
     globalThis.Element = previousElement;
     globalThis.location = previousLocation;
+    if (previousStorage === undefined) delete globalThis.sessionStorage;
+    else globalThis.sessionStorage = previousStorage;
   }
 });
 
