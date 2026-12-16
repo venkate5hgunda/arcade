@@ -17,8 +17,6 @@ import { finishedCards, wrapCards } from './cards.ts';
 import type { SnakesState, LudoState } from './races.ts';
 import type { ChessState } from './chess.ts';
 import { chessResult } from './chess.ts';
-import type { RpsState } from './rps.ts';
-import { rpsWinner } from './rps.ts';
 import type { HangmanState } from './hangman.ts';
 import type { WordleState } from './wordle.ts';
 import type { ScrambleState } from './scramble.ts';
@@ -163,21 +161,6 @@ export function localCue(
         ? pop
         : move;
     }
-    case 'rps': {
-      const a = previous as RpsState,
-        b = next as RpsState;
-      if (b.phase === 'reveal' && a.phase !== 'reveal') {
-        const winner = rpsWinner(b.p1Pick!, b.p2Pick!);
-        return winner === null
-          ? draw
-          : b.mode === 'ai' && winner === 1
-            ? loss
-            : win;
-      }
-      return b.phase === 'countdown' && a.phase !== 'countdown'
-        ? { sound: 'tick' }
-        : move;
-    }
     case 'hangman': {
       const a = previous as HangmanState,
         b = next as HangmanState;
@@ -311,7 +294,6 @@ export function roomCue(
     a.businessMatch ??
     a.mafiaMatch ??
     a.chessMatch ??
-    a.rpsMatch ??
     a.raceMatch ??
     a.cardMatch ??
     a.match;
@@ -322,7 +304,6 @@ export function roomCue(
     b.businessMatch ??
     b.mafiaMatch ??
     b.chessMatch ??
-    b.rpsMatch ??
     b.raceMatch ??
     b.cardMatch ??
     b.match;
@@ -355,24 +336,6 @@ export function roomCue(
       a.connectionsMatch.game,
       b.connectionsMatch.game,
     );
-  if (b.rpsMatch && a.rpsMatch) {
-    const view = b.rpsMatch.view;
-    if (
-      view.phase === 'reveal' &&
-      a.rpsMatch.view.phase !== 'reveal' &&
-      view.revealed
-    ) {
-      const winner = rpsWinner(...view.revealed);
-      return winner === null || seat === -1
-        ? draw
-        : winner === seat
-          ? win
-          : loss;
-    }
-    return view.phase === 'countdown' && a.rpsMatch.view.phase !== 'countdown'
-      ? { sound: 'tick' }
-      : null;
-  }
   if (b.mafiaMatch && a.mafiaMatch) {
     const before = a.mafiaMatch.view,
       after = b.mafiaMatch.view;

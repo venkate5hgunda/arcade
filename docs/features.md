@@ -58,7 +58,7 @@ What the arcade shell and individual games offer.
   sections. Each guest needs a unique invite and must keep their tab open;
   hosts accept answers in the original tab.
 
-The windows are **2 min** for Whack-a-Mole; **3 min** for RPS; **5 min** for
+The windows are **2 min** for Whack-a-Mole; **5 min** for
 Blackjack, Dumb Charades and Simon; **8 min** for Tic-Tac-Toe; **10 min** for
 Air Hockey, Hangman and Word Scramble; **12 min** for Connect Four and Memory;
 **15 min** for Crazy Eights, Imposter, Minesweeper and Pool; **20 min** for
@@ -150,7 +150,7 @@ Chess; **120 min** for Island Charter; and **240 min** for Business.
   games. Connected guests are selected automatically as they join; the host
   can uncheck guests to spectate and the lobby lists games available for the
   selected seats. Supports Tic-Tac-Toe, Connect Four, Chess,
-  Rock Paper Scissors, Snakes & Ladders and Ludo (2–4 players for the board
+  Snakes & Ladders and Ludo (2–4 players for the board
   games), Island Charter (3–4 players), Business (2–6 players),
   UNO-inspired (2–20 players), Crazy Eights (2 players), and Mafia
   (5–10 players), with host-authoritative private game state.

@@ -1,6 +1,6 @@
 # Game migration status
 
-**All 34 current games have native implementations.** The original 26-game migration baseline remains frozen. The sections below preserve historical milestone evidence; [the new game additions](expansion.md) cover requirements G27–G34, and [release qualification](release-qualification.md) records physical-device/network limits.
+**All 33 current games have native implementations.** The original 26-game migration baseline remains frozen. The sections below preserve historical milestone evidence; [the new game additions](expansion.md) cover requirements G27–G34, and [release qualification](release-qualification.md) records physical-device/network limits.
 
 | Family | Implemented | Remaining |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | Cards | Blackjack, Crazy Eights, UNO-inspired | None |
 | Board | Snakes & Ladders, Ludo, Chess, Business, Island Charter, Quoridor | None |
 | Action | Whack-a-Mole, Air Hockey, 8-Ball Pool | None |
-| Party | Show, Taboo, Rock Paper Scissors, Dumb Charades, Imposter, Mafia | None |
+| Party | Show, Taboo, Dumb Charades, Imposter, Mafia | None |
 | Word | Connections, Strands, Spelling Bee, Letter Boxed, Mini Crossword, Wordle, Hangman, Word Scramble | None |
 
 ## Puzzle acceptance and evidence
@@ -81,17 +81,15 @@ Keep each family reviewable and push completed units. Do not flip a game's parit
 
 The original app's `js/playing-cards.js` and `js/card-pile.js` centralize standard playing cards and layered piles. The separate redesign runtime shares `PlayingCard` and `CardPile` across Blackjack and Crazy Eights; UNO uses its own face art with the same pile. Face-down draw piles do not reveal hidden cards, and discard stacks show only the public top. Business also uses hidden shared piles.
 
-## Rock Paper Scissors acceptance and evidence
+## Rock Paper Scissors (retired)
 
-Native computer/pass-and-play modes preserve first-to-3/5/7 settings, secret handoffs, all nine throw outcomes, ties, absolute countdown recovery and replay. Rooms preserve independently chosen throws, first-to-3 matches, host-only next-round control, standings, reconnect and tab recovery. Guest projections contain their own throw and opponent lock status; neither throw is revealed until the host finishes the countdown. Protocol v9 rejects older peers and restores valid v1–v8 host backups with fresh invitations.
-
-Evidence: `redesign/checks/unit/rps.check.ts`, `room.check.ts`, and `redesign/checks/browser/rps.spec.ts`; eight desktop/mobile flows cover full matches, computer play, deadlines, navigation cleanup, accessibility and real two-browser reload/reconnect. Physical-device and cross-network qualification remains a release gate.
+Rock Paper Scissors was removed from the shelf and private rooms in favor of the current party lineup. Old local sessions expire on their own and old room invitations reject the retired game; no data is migrated.
 
 ## Chess acceptance and evidence
 
 Native local/computer play preserves White/Black selection, automatic board orientation, legal moves, check/checkmate, stalemate, insufficient material, castling, en passant and four promotion choices. Original piece silhouettes and checkpoint fields are retained. Keyboard arrows navigate squares; legal moves and piece identities have accessible names. Pending promotion and AI turns recover after reload, and disposed AI timers cannot act on another game.
 
-Host-authoritative rooms enforce White/Black seat turns, legal moves and promotions, stale-action rejection, disconnected-seat pauses, host reload, same-seat reconnect, exactly-once wins/draws and replay. Chess and RPS use protocol v9.
+Host-authoritative rooms enforce White/Black seat turns, legal moves and promotions, stale-action rejection, disconnected-seat pauses, host reload, same-seat reconnect, exactly-once wins/draws and replay. Chess uses protocol v9.
 
 Evidence: `redesign/checks/unit/chess.check.ts`, `room.check.ts`, and `redesign/checks/browser/chess.spec.ts`. Legal-move/position comparisons run through a complete original-engine checkmate; special-move and draw fixtures plus six desktop/mobile flows cover promotion recovery, AI, keyboard/accessibility and a real two-browser recovered game. The original engine's supported draw rules are preserved; repetition/50-move claims were never baseline capabilities.
 

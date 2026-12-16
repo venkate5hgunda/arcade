@@ -230,14 +230,17 @@ test('reduced motion removes interactive hover travel while keeping game control
   await expect(
     page.getByRole('button', { name: 'Row 1, column 1: X' }),
   ).toBeVisible();
-  await page.goto('/#/game/rps');
+  await page.goto('/#/game/hangman');
   await page.getByRole('button', { name: 'Start playing' }).click();
   await settleStorage(page);
-  const choice = page.locator('.rps-choices button').first();
-  if (!isMobile) await choice.hover();
-  expect(await choice.evaluate((el) => getComputedStyle(el).transform)).toBe(
+  const key = page.locator('.hangman-keys button').first();
+  if (!isMobile) await key.hover();
+  expect(await key.evaluate((el) => getComputedStyle(el).transform)).toBe(
     'none',
   );
-  await choice.click();
-  await expect(page.locator('.rps-choices')).toBeHidden();
+  await key.click();
+  // The first key is always A; guessing marks it found or missed.
+  await expect(page.locator('.hangman-keys button').first()).toHaveClass(
+    /found|missed/,
+  );
 });

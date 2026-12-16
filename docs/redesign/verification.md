@@ -159,19 +159,11 @@ The original-app changes from `97216b28` share standard card rendering and deck 
 
 Traced the source card and pile consumers, dice callers, service-worker assets, game-specific card views, seat projections, stock and discard counts, and local/room tests. Original desktop/mobile browser inspection covered Blackjack, Crazy Eights, UNO and Business; Island Charter's discovery pile was inspected in both layouts using a validated saved-game fixture. Island Charter and Business remain unported in the redesign, so their redesigned piles are future port work. The original suite passes 206 Node 22 and 80 Python tests; redesign browser checks include shared card faces, stock depletion, an empty pile, private handoffs, and real room recovery.
 
-## Rock Paper Scissors trace
-
-Traced original setup options, all throws, score/round transitions and absolute countdown through native React controls, baseline checkpoint/settings shape, session expiry, catalog/resume, private projections, host authority, standings, protocol version rejection and host recovery. Protocol v4 adds private showdown snapshots while retaining valid v1–v3 host backups. The room action includes both match and throw-round identity: crossed independent picks can use the immediately preceding revision without allowing a previous throw to replay. Deck/private-hand consumers and existing card tests were updated to the v4 backup key.
-
-Privacy correction: the baseline countdown displayed Player 1's pick before reveal; both throws now remain absent from the rendered showdown until settlement. This intentionally strengthens secret-choice behavior. The host retains authoritative picks only in its tab backup. Countdown settlement is idempotent, timers cancel on navigation/leave, disconnected rooms pause, and only the host advances rounds. No original-app modules were changed.
-
-Validation: five inventory checks and 42 domain/protocol checks; all eight RPS desktop Chromium/mobile WebKit flows pass, including real two-browser wins, rematches and host reload with a locked throw. Inspected mobile result capture. Two initial browser assertions used an invented shelf heading and an overly exact select label; both test assumptions were corrected against the real interface.
-
 ## Chess trace
 
 Traced every original engine move flag, castling right, en passant target, promotion choice, captured-piece list, AI heuristic and terminal condition through typed transitions, accessible square controls, orientation, checkpoints/settings, native routes/resume, room seat authority, host backup/reconnection, standings and parity documentation. The native rules are compared with the original source through a complete checkmate; special cases exercise castling, en passant, all promotions, stalemate and insufficient material. Piece SVG paths are retained from the original renderer and visually inspected on mobile.
 
-Six desktop/mobile browser flows pass, including legal move hints, keyboard movement, checkmate/rematch, saved promotion, computer opening as White, real WebRTC turns and host reload/reconnect. The earlier full 108-flow regression run passed after RPS; the final combined duel-port regression is recorded below. No existing game source or production deployment changed.
+Six desktop/mobile browser flows pass, including legal move hints, keyboard movement, checkmate/rematch, saved promotion, computer opening as White, real WebRTC turns and host reload/reconnect. The earlier full 108-flow regression run passed after RPS (since retired); the final combined duel-port regression is recorded below. No existing game source or production deployment changed.
 
 The combined browser regression passed 112 of 114 on its first run; the two failures were the same missed trace in desktop and mobile artwork checks, which still expected Chess's former placeholder detail page. The assertion now checks Chess's native setup artwork; all 16 affected artwork/Chess checks passed on rerun. The original 206-test JavaScript suite passes under Node 24; Node 26.7.0 fails its pre-existing lobby fixture. All 80 movie tests pass when loopback is allowed.
 
@@ -378,3 +370,11 @@ interface. The shared room fixture keeps Chromium's actual local ICE addresses,
 without requiring public STUN or headless mDNS. WebKit retains its existing
 fixture. The full spectator recovery scenario has the same total test budget as
 other multi-stage room checks. No production transport or room rules changed.
+
+## Rock Paper Scissors retirement trace — 2026-12-15
+
+The user retired Rock Paper Scissors (GitHub #26), removing it from the shelf and private rooms while preserving every other rule, checkpoint, multiplayer and local-first behavior. The trace covered the catalog entry, help copy, session resume window, multiplayer remote-game list, service-worker precache and icon (root app), the native game/room/table modules, secret-throw engine, checkpoint validator, room snapshot schema, action chain, standings input, session constants (redesign), artwork manifest, parity requirements, requirements G15, README/docs game counts and every test that referenced the game.
+
+Old links and sessions are handled safely rather than migrated: the root app's stale checkpoints simply expire, and protocol v12 rejects v11-and-older invitations with reload guidance. A v11 host backup that still carries an RPS match fails snapshot validation and is safely dropped; other v1–v11 host checkpoints restore into fresh v12 invitations. The retired game ID is removed from room game lists and option menus, so no roster can select it.
+
+Validation: root `npm test` and the redesign inventory/unit suites pass after the removal; the retired RPS unit/browser specs were deleted together with the game they exclusively covered, and their coverage intent (room recovery, motion, spectator privacy, storage pruning) is preserved by equivalent checks on the remaining games.

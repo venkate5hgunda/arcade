@@ -26,7 +26,6 @@ import type { BusinessOptions } from '../lib/business-core.js';
 import { MafiaTable } from '../components/MafiaTable.tsx';
 import { ChessBoard } from '../components/ChessBoard.tsx';
 import { chessResult } from '../lib/chess.ts';
-import { RpsRoomTable } from '../components/RpsRoomTable.tsx';
 import { RaceTable } from '../components/RaceTable.tsx';
 import { CardTable } from '../components/CardTable.tsx';
 import { GAMES } from '../lib/games.ts';
@@ -97,7 +96,6 @@ export function RoomPage({ room }: { room: Room }) {
   const match = s?.match;
   const cards = s?.cardMatch;
   const race = s?.raceMatch;
-  const rps = s?.rpsMatch;
   const chess = s?.chessMatch;
   const mafia = s?.mafiaMatch;
   const business = s?.businessMatch;
@@ -139,7 +137,6 @@ export function RoomPage({ room }: { room: Room }) {
     match ||
     cards ||
     race ||
-    rps ||
     chess ||
     mafia ||
     business ||
@@ -273,7 +270,6 @@ export function RoomPage({ room }: { room: Room }) {
               !match &&
               !cards &&
               !race &&
-              !rps &&
               !chess &&
               !mafia &&
               !business &&
@@ -301,7 +297,6 @@ export function RoomPage({ room }: { room: Room }) {
                         : 'G'
                       : cards ||
                           race ||
-                          rps ||
                           chess ||
                           mafia ||
                           business ||
@@ -486,7 +481,6 @@ export function RoomPage({ room }: { room: Room }) {
             !match &&
             !cards &&
             !race &&
-            !rps &&
             !chess &&
             !mafia &&
             !business &&
@@ -510,7 +504,6 @@ export function RoomPage({ room }: { room: Room }) {
             !match &&
             !cards &&
             !race &&
-            !rps &&
             !chess &&
             !mafia &&
             !business &&
@@ -558,12 +551,6 @@ export function RoomPage({ room }: { room: Room }) {
                         value="ludo"
                       >
                         Ludo
-                      </option>
-                      <option
-                        disabled={(s?.members.length ?? 0) > 2}
-                        value="rps"
-                      >
-                        Rock Paper Scissors
                       </option>
                       <option
                         disabled={(s?.members.length ?? 0) > 2}
@@ -938,25 +925,6 @@ export function RoomPage({ room }: { room: Room }) {
                 <p>{CONNECTIONS_HELP}</p>
               </GameMenu>
             </div>
-          )}
-          {rps && s && (
-            <>
-              <RpsRoomTable
-                view={rps.view}
-                names={s.members.map((m) => m.name)}
-                connected={connected}
-                host={room.role === 'host'}
-                action={(action) => room.rpsAction(action)}
-                replay={() => room.start()}
-              />
-              <div className="score-line">
-                {s.members.map((m, i) => (
-                  <span key={m.id}>
-                    {m.name} <strong>{s.wins[i]} wins</strong>
-                  </span>
-                ))}
-              </div>
-            </>
           )}
           {chess && s && (
             <div className="board-panel room-chess-match">

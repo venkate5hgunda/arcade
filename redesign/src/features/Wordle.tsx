@@ -76,6 +76,47 @@ export function WordleGame() {
           : message || 'Type or tap five letters, then make your guess.'
       }
       help="Guess a five-letter word from the offline practice list. A check means the right letter in the right spot; an arrow means the letter belongs elsewhere; a cross means it is absent. You have six guesses."
+      setupExtra={
+        <div className="wordle-setup-preview">
+          <p>
+            Guess a five-letter word in six tries. Every guess shows how close
+            you are:
+          </p>
+          <div
+            className="wordle-preview-board"
+            role="img"
+            aria-label="Example row for the word CRANE: C is in the wrong spot, A, R and E are in the right spot, T is not in the word."
+          >
+            {[
+              ['C', 'present'],
+              ['A', 'correct'],
+              ['R', 'correct'],
+              ['E', 'correct'],
+              ['T', 'absent'],
+            ].map(([letter, mark]) => (
+              <span
+                className={`wordle-tile ${mark}`}
+                key={letter}
+                aria-hidden="true"
+              >
+                {letter}
+                <small>
+                  {mark === 'correct' ? '✓' : mark === 'present' ? '↔' : '×'}
+                </small>
+              </span>
+            ))}
+          </div>
+          <p className="wordle-preview-legend">
+            <span>Right letter, right spot</span>
+            <span>Right letter, wrong spot</span>
+            <span>Letter not in the word</span>
+          </p>
+          <p className="wordle-preview-note">
+            Answers come from the built-in offline practice list — no connection
+            needed.
+          </p>
+        </div>
+      }
       after={
         done && (
           <button className="primary" onClick={again}>

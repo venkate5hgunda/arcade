@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
+import { Die } from './Die.tsx';
 import { useReducedMotion } from '../lib/motion.ts';
 import { SAFE_TRACK } from '../lib/races.ts';
 import type { LudoState, RaceState, SnakesState } from '../lib/races.ts';
@@ -379,6 +380,9 @@ export function RaceTable({
     awaiting = display.gameId === 'ludo' && display.state.awaiting;
   const over = state.winner != null,
     label = (seat: number) => names[seat] || `Player ${seat + 1}`;
+  // Every roll press starts a tumble, even when the same face lands again;
+  // the authoritative value arrives separately and is read when the die settles.
+  const rollKey = useRef(0);
   return (
     <div className={`race-table ${display.gameId}`}>
       <div className="race-players" aria-label="Players">
@@ -410,16 +414,16 @@ export function RaceTable({
         <button
           className="primary"
           disabled={blocked || moving || over || awaiting}
-          onClick={() => onAction({ type: 'roll' })}
+          onClick={() => {
+            rollKey.current += 1;
+            onAction({ type: 'roll' });
+          }}
         >
           Roll die <span aria-hidden="true">→</span>
         </button>
-        <span
-          className={`race-die ${moving ? 'rolling' : ''}`}
-          role="img"
-          aria-label={`Last roll ${die}`}
-        >
-          {['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][die - 1]}
+        <span className="race-die-slot">
+          <Die value={die} spin={rollKey.current} />
+          <span className="sr-only">Last roll {die}</span>
         </span>
         <p role="status">
           {moving

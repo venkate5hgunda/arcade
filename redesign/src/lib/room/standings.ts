@@ -9,7 +9,6 @@ export const ROOM_GAMES = [
   'snakes-ladders',
   'ludo',
   'chess',
-  'rps',
   'mafia',
   'business',
   'catan',

@@ -151,10 +151,10 @@ test('resume list includes every live game, newest first, and removes expired ro
 
 test('expired games cannot be made fresh by touching them', () => {
   values.clear();
-  const round = createGameSession('rps');
-  round.save({ choice: 'rock' });
+  const round = createGameSession('blackjack');
+  round.save({ turn: 1 });
   const saved = loadJSON(KEYS.GAME_SESSIONS, {});
-  saved.rps.savedAt -= RESUME_MINUTES.rps * 60_000;
+  saved.blackjack.savedAt -= RESUME_MINUTES.blackjack * 60_000;
   saveJSON(KEYS.GAME_SESSIONS, saved);
   assert.equal(round.isExpired(), true);
   round.touch();

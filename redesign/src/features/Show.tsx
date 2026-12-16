@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GameMenu } from '../components/GameMenu.tsx';
 import { Frame, useRun } from '../components/GameFrame.tsx';
 import {
   SYMBOLS,
@@ -10,7 +11,7 @@ import {
 } from '../lib/show.ts';
 import type { ShowState } from '../lib/show.ts';
 import { names as readNames } from '../lib/profile.ts';
-import { KEYS, loadJSON } from '../lib/storage.ts';
+import { KEYS, loadJSON, saveJSON } from '../lib/storage.ts';
 export function ShowGame() {
   const run = useRun<ShowState>(
     'show-star',
@@ -23,7 +24,7 @@ export function ShowGame() {
       ),
     (s) => s.phase === 'scored' && s.round === s.rounds,
   );
-  const [names] = useState(readNames),
+  const [names, setNames] = useState(readNames),
     [revealed, setRevealed] = useState(false);
   const game = run.state,
     latest = useRef(game);
@@ -146,6 +147,34 @@ export function ShowGame() {
             {done ? 'Play again' : 'Next round'}
           </button>
         )
+      }
+      setupExtra={
+        <GameMenu label={<> Player names </>}>
+          {Array.from(
+            {
+              length: Math.max(
+                3,
+                Math.min(8, Number(run.settings.players) || 4),
+              ),
+            },
+            (_, i) => (
+              <label key={i}>
+                Player {i + 1} name
+                <input
+                  maxLength={24}
+                  placeholder={`Player ${i + 1}`}
+                  value={names[i] ?? ''}
+                  onChange={(e) => {
+                    const next = [...names];
+                    next[i] = e.target.value;
+                    setNames(next);
+                    saveJSON(KEYS.PLAYER_NAMES, next);
+                  }}
+                />
+              </label>
+            ),
+          )}
+        </GameMenu>
       }
     >
       {game && (

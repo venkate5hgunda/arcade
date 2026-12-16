@@ -40,10 +40,12 @@ export function QuoridorTable({
   const grid = useRef<HTMLDivElement>(null),
     moves = quoridorMoves(state),
     done = state.winner !== null;
-  useEffect(
-    () => setAnchor(null),
-    [state.seed, state.current, state.walls.length],
-  );
+  // Every new turn (or wall placement) returns to Move pawn and drops any
+  // stale wall preview left over from the previous turn.
+  useEffect(() => {
+    setAnchor(null);
+    setMode('move');
+  }, [state.seed, state.current, state.walls.length]);
   const preview =
     anchor === null
       ? null

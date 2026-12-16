@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { letterDone, letterPuzzle, letterUsed } from '../lib/letter-boxed.ts';
+import { useReducedMotion, useSpringPoints } from '../lib/motion.ts';
 import type { LetterState } from '../lib/letter-boxed.ts';
 export function LetterTable({
   state,
@@ -15,6 +16,7 @@ export function LetterTable({
     done = letterDone(state),
     last = state.words.at(-1)?.at(-1) ?? '';
   const [input, setInput] = useState(last);
+  const reduced = useReducedMotion();
   useEffect(() => {
     setInput(last);
   }, [state.seed, state.words.length, last]);
@@ -30,6 +32,20 @@ export function LetterTable({
           ? `${position},100`
           : `0,${position}`;
   }
+  // The in-progress chain is a spring-simulated string: each new letter is a
+  // new anchor the trailing points chase, giving the polyline a plucked feel.
+  const targets = useMemo(
+    () =>
+      [...input]
+        .map(point)
+        .filter((v): v is string => v !== null)
+        .map((v) => {
+          const [x, y] = v.split(',').map(Number);
+          return { x, y };
+        }),
+    [input, puzzle],
+  );
+  const spring = useSpringPoints(targets, reduced);
   return (
     <>
       <p className="challenge-edition">
@@ -54,10 +70,12 @@ export function LetterTable({
               points={[...word].map(point).filter(Boolean).join(' ')}
             />
           ))}
-          <polyline
-            className="active-line"
-            points={[...input].map(point).filter(Boolean).join(' ')}
-          />
+          {spring.length > 1 && (
+            <polyline
+              className="active-line"
+              points={spring.map((p) => `${p.x},${p.y}`).join(' ')}
+            />
+          )}
         </svg>
         {puzzle.sides.map((side, i) => (
           <div

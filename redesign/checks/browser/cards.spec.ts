@@ -280,7 +280,7 @@ for (const gameId of ['crazy-eights', 'uno'] as const) {
         ).toHaveCount(7);
         expect(
           await guest.evaluate(() =>
-            sessionStorage.getItem('arcade:redesign:room:v11'),
+            sessionStorage.getItem('arcade:redesign:room:v12'),
           ),
         ).toBeNull();
       }
@@ -297,12 +297,12 @@ for (const gameId of ['crazy-eights', 'uno'] as const) {
       await host.evaluate(
         ({ game, view }) => {
           const saved = JSON.parse(
-            sessionStorage.getItem('arcade:redesign:room:v11')!,
+            sessionStorage.getItem('arcade:redesign:room:v12')!,
           );
           saved.privateGame = game;
           saved.snapshot.cardMatch.view = view;
           sessionStorage.setItem(
-            'arcade:redesign:room:v11',
+            'arcade:redesign:room:v12',
             JSON.stringify(saved),
           );
         },

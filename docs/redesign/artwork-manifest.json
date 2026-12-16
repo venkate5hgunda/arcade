@@ -219,21 +219,6 @@
       "notes": ""
     },
     {
-      "id": "rps",
-      "src": "./art/games/rps.webp",
-      "alt": "A rounded stone, folded cream paper and coral scissors.",
-      "width": 1344,
-      "height": 768,
-      "bytes": 82746,
-      "sha256": "ccc38d5e30cb2899b2942a177f7f9580c71db32f396842d4e4db3bfed8fbaf42",
-      "provider": "Adobe Firefly",
-      "prompt": "A premium stylized 3D miniature illustration for Arcade's Living Game Shelf. Three bold sculpted game tokens: a rounded dark stone, a folded cream sheet of paper and coral safety scissors, arranged in a playful triangular face-off on deep navy felt with teal rim light. Cozy tabletop arcade environment; deep navy shadows, coral and teal accent pieces, cream materials and warm golden light. Tactile rounded resin, painted wood and felt, lively crafted detail, polished game-night atmosphere. Wide landscape, one clear focal subject centered inside the middle 60%, readable at thumbnail size. Full-bleed art only: no UI, border, title, logo, watermark or readable text. Preserve the actual game's objects; avoid unrelated props.",
-      "requestId": "11f04328-09de-4cb5-83af-e1dc96fb37da",
-      "revision": 1,
-      "inspection": "Subject, palette, materials, center crop and thumbnail clarity reviewed.",
-      "notes": ""
-    },
-    {
       "id": "blackjack",
       "src": "./art/games/blackjack.webp",
       "alt": "Cream playing cards and coral and gold chips on a teal blackjack table.",

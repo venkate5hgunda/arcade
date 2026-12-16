@@ -12,7 +12,6 @@ import { HockeyGame } from './Hockey.tsx';
 import { ImposterGame } from './Imposter.tsx';
 import { CharadesGame } from './Charades.tsx';
 import { ChessGame } from './Chess.tsx';
-import { RpsGame } from './Rps.tsx';
 import { ShowGame } from './Show.tsx';
 import { TabooGame } from './Taboo.tsx';
 import { WhackGame } from './Whack.tsx';
@@ -359,7 +358,6 @@ export function GameRoute() {
   if (game.id === 'imposter') return <ImposterGame key={game.id} />;
   if (game.id === 'dumb-charades') return <CharadesGame key={game.id} />;
   if (game.id === 'chess') return <ChessGame key={game.id} />;
-  if (game.id === 'rps') return <RpsGame key={game.id} />;
   if (game.id === 'show-star') return <ShowGame key={game.id} />;
   if (game.id === 'taboo') return <TabooGame key={game.id} />;
   if (game.id === 'whack-a-mole') return <WhackGame key={game.id} />;
