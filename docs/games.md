@@ -1,6 +1,6 @@
 # Game catalog
 
-All 34 games, their player counts and special options.
+All 33 games, their player counts and special options.
 
 [← Back to the README](../README.md)
 
@@ -17,7 +17,6 @@ All 34 games, their player counts and special options.
 | Imposter | 3–20 | Party | ✅ Implemented |
 | Mafia | 5–10 | Party | ✅ Implemented |
 | Dumb Charades | 2–8 | Party | ✅ Implemented |
-| Rock Paper Scissors | 1–2 | Party | ✅ Implemented |
 | Blackjack | 1 | Cards | ✅ Implemented |
 | Crazy Eights | 2 | Cards | ✅ Implemented |
 | UNO-inspired | 2–20 | Cards | ✅ Implemented |

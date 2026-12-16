@@ -28,7 +28,6 @@ The inventory has **34 feature groups**. Groups contain multiple acceptance case
 | [G12](#g12) | Imposter | Party | Implemented |
 | [G13](#g13) | Mafia | Party | Implemented |
 | [G14](#g14) | Dumb Charades | Party | Implemented |
-| [G15](#g15) | Rock Paper Scissors | Party | Implemented |
 | [G16](#g16) | Blackjack | Cards | Implemented |
 | [G17](#g17) | Crazy Eights | Cards | Implemented |
 | [G18](#g18) | UNO-inspired | Cards | Implemented |
@@ -320,17 +319,6 @@ Baseline tests: [test/mafia.test.js](../../test/mafia.test.js).
 - Preserve catalog player range 2–8; full rules/options and transitions in the cited game are the baseline.
 
 Sources: [games/dumb-charades.js](../../games/dumb-charades.js), [js/game-catalog.js](../../js/game-catalog.js), [docs/games.md](../../docs/games.md).
-
-Baseline tests: No dedicated test mapped; add a complete flow test before parity sign-off.
-
-## G15
-
-**Rock Paper Scissors** · Party · Implemented
-
-- One/two-player local modes and room duel; simultaneous hidden choices, reveal, win/draw scoring and replay.
-- Preserve catalog player range 1–2; full rules/options and transitions in the cited game are the baseline.
-
-Sources: [games/rps.js](../../games/rps.js), [js/game-catalog.js](../../js/game-catalog.js), [docs/games.md](../../docs/games.md).
 
 Baseline tests: No dedicated test mapped; add a complete flow test before parity sign-off.
 

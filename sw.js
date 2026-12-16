@@ -2,8 +2,8 @@
 // KISS: a single static cache plus a generic runtime cache for same-origin
 // fetches. Network-first for JSON so preferences always try to stay fresh.
 
-const STATIC_CACHE = 'arcade:static:v85';
-const RUNTIME_CACHE = 'arcade:runtime:v85';
+const STATIC_CACHE = 'arcade:static:v86';
+const RUNTIME_CACHE = 'arcade:runtime:v86';
 
 const STATIC_ASSETS = [
   './',
@@ -61,7 +61,7 @@ const STATIC_ASSETS = [
   ...[
     '2048', 'air-hockey', 'blackjack', 'chess', 'connect-four', 'crazy-eights',
     'catan', 'catan-art', 'business', 'business-engine', 'dumb-charades', 'hangman', 'hangman-engine', 'imposter', 'mafia', 'mafia-engine', 'ludo', 'memory', 'minesweeper', 'uno',
-    'pool', 'rps', 'simon', 'snakes-ladders', 'tictactoe', 'whack-a-mole',
+    'pool', 'simon', 'snakes-ladders', 'tictactoe', 'whack-a-mole',
     'word-scramble', 'show-star', 'taboo', 'wordle',
   ].map((id) => `./games/${id}.js`),
   './assets/favicon.svg',
@@ -78,7 +78,7 @@ const STATIC_ASSETS = [
   ...['timber', 'clay', 'grain', 'wool', 'ore']
     .map((name) => `./assets/icons/resources/${name}.svg`),
   ...[
-    'hand-rock', 'circles-filled', 'cards-filled', 'number-123', 'color-swatch',
+    'circles-filled', 'cards-filled', 'number-123', 'color-swatch',
     'abc', 'sort-ascending-letters', 'layout-grid', 'bolt', 'chess', 'cards',
     'confetti', 'puzzle', 'history', 'arrow-left', 'arrow-right', 'refresh',
     'info-circle', 'users', 'volume-2', 'device-mobile-vibration', 'pencil',

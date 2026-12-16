@@ -42,7 +42,6 @@ export const RESUME_MINUTES = Object.freeze({
   memory: 12,
   minesweeper: 15,
   pool: 15,
-  rps: 3,
   simon: 5,
   'snakes-ladders': 20,
   tictactoe: 8,

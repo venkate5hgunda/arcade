@@ -287,7 +287,7 @@ test('three Island navigators connect, roll and recover after the host reloads',
     ).toBeVisible();
     expect(
       await guests[0].evaluate(() =>
-        sessionStorage.getItem('arcade:redesign:room:v11'),
+        sessionStorage.getItem('arcade:redesign:room:v12'),
       ),
     ).toBeNull();
     await host.getByRole('button', { name: 'Roll two dice' }).click();
@@ -339,12 +339,12 @@ test('three Island navigators connect, roll and recover after the host reloads',
     await host.evaluate(
       ({ state, view }) => {
         const saved = JSON.parse(
-          sessionStorage.getItem('arcade:redesign:room:v11')!,
+          sessionStorage.getItem('arcade:redesign:room:v12')!,
         );
         saved.privateIsland = state;
         saved.snapshot.islandMatch.view = view;
         sessionStorage.setItem(
-          'arcade:redesign:room:v11',
+          'arcade:redesign:room:v12',
           JSON.stringify(saved),
         );
       },

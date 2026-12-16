@@ -50,16 +50,6 @@ import {
 import type { MafiaState, MafiaView } from '../mafia.ts';
 import { newChess, validChess, moveChess, chessResult } from '../chess.ts';
 import type { ChessState } from '../chess.ts';
-import {
-  newRpsRoom,
-  validRpsRoom,
-  rpsView,
-  validRpsView,
-  applyRpsRoom,
-  revealRpsRoom,
-  rpsRoomDone,
-} from '../rps.ts';
-import type { RpsRoomState, RpsView } from '../rps.ts';
 import { applyRace, newRace, raceCount, validRace } from '../races.ts';
 import type { RaceId, RaceState } from '../races.ts';
 import {
@@ -97,7 +87,6 @@ export interface RoomSnapshot {
   match: Match | null;
   cardMatch?: CardMatch | null;
   raceMatch?: RaceMatch | null;
-  rpsMatch?: RpsMatch | null;
   chessMatch?: ChessMatch | null;
   mafiaMatch?: MafiaMatch | null;
   businessMatch?: BusinessMatch | null;
@@ -117,7 +106,6 @@ export type RoomGameId =
   | 'business'
   | 'mafia'
   | 'chess'
-  | 'rps'
   | CardGameId
   | RaceId;
 export interface ChallengeMatch {
@@ -158,12 +146,6 @@ export interface ChessMatch {
   revision: number;
   game: ChessState;
 }
-export interface RpsMatch {
-  gameId: 'rps';
-  round: number;
-  revision: number;
-  view: RpsView;
-}
 export interface RaceMatch {
   gameId: RaceId;
   round: number;
@@ -177,7 +159,7 @@ export interface CardMatch {
   view: CardView;
 }
 interface Signal {
-  version: 11;
+  version: 12;
   kind: 'offer' | 'answer';
   roomId: string;
   host: string;
@@ -186,7 +168,8 @@ interface Signal {
   spectating: boolean;
   description: RTCSessionDescriptionInit;
 }
-const BACKUP = 'arcade:redesign:room:v11';
+const BACKUP = 'arcade:redesign:room:v12';
+const RECENT_BACKUP = 'arcade:redesign:room:v11';
 const CONNECTIONS_BACKUP = 'arcade:redesign:room:v10';
 const SPECTATOR_BACKUP = 'arcade:redesign:room:v9';
 const STANDINGS_BACKUP = 'arcade:redesign:room:v8';
@@ -232,7 +215,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
         'match',
         'cardMatch',
         'raceMatch',
-        'rpsMatch',
         'chessMatch',
         'mafiaMatch',
         'businessMatch',
@@ -248,7 +230,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
       s.match,
       s.cardMatch,
       s.raceMatch,
-      s.rpsMatch,
       s.chessMatch,
       s.mafiaMatch,
       s.businessMatch,
@@ -295,7 +276,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
       (!s.match &&
         !s.cardMatch &&
         !s.raceMatch &&
-        !s.rpsMatch &&
         !s.chessMatch &&
         !s.mafiaMatch &&
         !s.businessMatch &&
@@ -312,7 +292,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
       (!s.match &&
         !s.cardMatch &&
         !s.raceMatch &&
-        !s.rpsMatch &&
         !s.chessMatch &&
         !s.mafiaMatch &&
         !s.businessMatch &&
@@ -333,7 +312,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
       (!s.match &&
         !s.cardMatch &&
         !s.raceMatch &&
-        !s.rpsMatch &&
         !s.chessMatch &&
         !s.mafiaMatch &&
         s.members.length >= 2 &&
@@ -350,7 +328,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
       (!s.match &&
         !s.cardMatch &&
         !s.raceMatch &&
-        !s.rpsMatch &&
         !s.chessMatch &&
         s.members.length >= 5 &&
         s.members.length <= 10 &&
@@ -368,7 +345,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
       (!s.match &&
         !s.cardMatch &&
         !s.raceMatch &&
-        !s.rpsMatch &&
         s.members.length === 2 &&
         Object.keys(s.chessMatch).length === 4 &&
         s.chessMatch.gameId === 'chess' &&
@@ -377,16 +353,6 @@ export function validSnapshot(value: unknown): value is RoomSnapshot {
         !!s.chessMatch.game &&
         s.chessMatch.game.mode === 'pvp' &&
         validChess(s.chessMatch.game, true))) &&
-    (s.rpsMatch == null ||
-      (!s.match &&
-        !s.cardMatch &&
-        !s.raceMatch &&
-        s.members.length === 2 &&
-        Object.keys(s.rpsMatch).length === 4 &&
-        s.rpsMatch.gameId === 'rps' &&
-        integer(s.rpsMatch.round) &&
-        integer(s.rpsMatch.revision) &&
-        validRpsView(s.rpsMatch.view))) &&
     (s.raceMatch == null ||
       (!s.match &&
         !s.cardMatch &&
@@ -461,7 +427,7 @@ export function readSignal(input: string, kind: Signal['kind']): Signal {
         Uint8Array.from(raw, (c) => c.charCodeAt(0)),
       ),
     );
-    if (s && typeof s === 'object' && s.version !== 11)
+    if (s && typeof s === 'object' && s.version !== 12)
       throw new Error(incompatibleLink);
     if (
       !s ||
@@ -508,11 +474,9 @@ export class Room {
   private pendingGuest = '';
   private listeners = new Set<() => void>();
   private privateGame: CardState | null = null;
-  private privateRps: RpsRoomState | null = null;
   private privateMafia: MafiaState | null = null;
   private privateBusiness: BusinessState | null = null;
   private privateIsland: IslandState | null = null;
-  private rpsTimer?: ReturnType<typeof setTimeout>;
   constructor(
     private factory: ConnectionFactory = webrtcConnectionFactory,
     private base = typeof location === 'undefined'
@@ -536,7 +500,6 @@ export class Room {
         JSON.stringify({
           snapshot: this.snapshot,
           privateGame: this.privateGame,
-          privateRps: this.privateRps,
           privateMafia: this.privateMafia,
           privateBusiness: this.privateBusiness,
           privateIsland: this.privateIsland,
@@ -551,6 +514,7 @@ export class Room {
     try {
       const saved = JSON.parse(
         sessionStorage.getItem(BACKUP) ??
+          sessionStorage.getItem(RECENT_BACKUP) ??
           sessionStorage.getItem(CONNECTIONS_BACKUP) ??
           sessionStorage.getItem(SPECTATOR_BACKUP) ??
           sessionStorage.getItem(STANDINGS_BACKUP) ??
@@ -573,13 +537,6 @@ export class Room {
           saved.privateGame.state.hands.length !== snapshot.members.length ||
           JSON.stringify(cardView(saved.privateGame, 0)) !==
             JSON.stringify(snapshot.cardMatch.view))
-      )
-        return;
-      if (
-        snapshot.rpsMatch &&
-        (!validRpsRoom(saved?.privateRps) ||
-          JSON.stringify(rpsView(saved.privateRps, 0)) !==
-            JSON.stringify(snapshot.rpsMatch.view))
       )
         return;
       if (
@@ -614,9 +571,6 @@ export class Room {
         : null;
       this.privateMafia = snapshot.mafiaMatch
         ? structuredClone(saved.privateMafia)
-        : null;
-      this.privateRps = snapshot.rpsMatch
-        ? structuredClone(saved.privateRps)
         : null;
       this.snapshot = structuredClone(snapshot);
       this.privateGame = snapshot.cardMatch
@@ -667,7 +621,6 @@ export class Room {
       s?.businessMatch ??
       s?.mafiaMatch ??
       s?.chessMatch ??
-      s?.rpsMatch ??
       s?.raceMatch ??
       s?.cardMatch ??
       s?.match
@@ -703,7 +656,6 @@ export class Room {
   returnLobby() {
     if (this.role !== 'host' || !this.snapshot)
       throw Error('Only the host can return to the lobby.');
-    clearTimeout(this.rpsTimer);
     const s = this.snapshot;
     s.nextRound = Math.max(
       s.nextRound ?? 0,
@@ -712,7 +664,6 @@ export class Room {
     s.match = null;
     s.cardMatch = null;
     s.raceMatch = null;
-    s.rpsMatch = null;
     s.chessMatch = null;
     s.mafiaMatch = null;
     s.businessMatch = null;
@@ -720,7 +671,6 @@ export class Room {
     s.connectionsMatch = null;
     s.islandMatch = null;
     this.privateGame = null;
-    this.privateRps = null;
     this.privateMafia = null;
     this.privateBusiness = null;
     this.privateIsland = null;
@@ -816,7 +766,7 @@ export class Room {
     peer.channel.send(
       JSON.stringify({
         ...fields,
-        version: 11,
+        version: 12,
         roomId: this.snapshot.roomId,
         sender: this.peerId,
         sequence: ++peer.sequence,
@@ -827,8 +777,6 @@ export class Room {
     const snapshot = structuredClone(this.snapshot!);
     if (snapshot.cardMatch && this.privateGame)
       snapshot.cardMatch.view = cardView(this.privateGame, seat);
-    if (snapshot.rpsMatch && this.privateRps)
-      snapshot.rpsMatch.view = rpsView(this.privateRps, seat);
     if (snapshot.mafiaMatch && this.privateMafia) {
       snapshot.mafiaMatch.seat = seat;
       snapshot.mafiaMatch.view = viewFor(this.privateMafia, seat);
@@ -854,7 +802,6 @@ export class Room {
     return snapshot;
   }
   private publish() {
-    this.scheduleRps();
     this.checkpoint();
     if (this.snapshot)
       for (const peer of this.peers.values()) {
@@ -877,7 +824,7 @@ export class Room {
       throw new Error();
     const m = JSON.parse(raw);
     if (
-      m.version !== 11 ||
+      m.version !== 12 ||
       m.roomId !== this.snapshot.roomId ||
       m.sender !== peer.id ||
       !integer(m.sequence) ||
@@ -913,8 +860,6 @@ export class Room {
         this.commitChallenge(peer.id, m.action, m.round, m.revision);
       else if (m.type === 'connections-action' && peer.accepted)
         this.commitConnections(peer.id, m.words, m.round, m.revision);
-      else if (m.type === 'rps-action' && peer.accepted)
-        this.commitRps(peer.id, m.action, m.round, m.revision, m.turns);
       else if (m.type === 'race-action' && peer.accepted)
         this.commitRace(peer.id, m.action, m.round, m.revision);
       else if (m.type === 'sync' && peer.accepted) this.publish();
@@ -960,14 +905,6 @@ export class Room {
           )
       )
         throw new Error();
-      if (
-        m.snapshot.rpsMatch &&
-        m.snapshot.rpsMatch.view.seat !==
-          m.snapshot.members.findIndex(
-            (member: Member) => member.id === this.peerId,
-          )
-      )
-        throw new Error();
       const previous =
           this.snapshot.challengeMatch ??
           this.snapshot.connectionsMatch ??
@@ -975,7 +912,6 @@ export class Room {
           this.snapshot.businessMatch ??
           this.snapshot.mafiaMatch ??
           this.snapshot.chessMatch ??
-          this.snapshot.rpsMatch ??
           this.snapshot.raceMatch ??
           this.snapshot.cardMatch ??
           this.snapshot.match,
@@ -986,7 +922,6 @@ export class Room {
           (m.snapshot as RoomSnapshot).businessMatch ??
           (m.snapshot as RoomSnapshot).mafiaMatch ??
           (m.snapshot as RoomSnapshot).chessMatch ??
-          (m.snapshot as RoomSnapshot).rpsMatch ??
           (m.snapshot as RoomSnapshot).raceMatch ??
           (m.snapshot as RoomSnapshot).cardMatch ??
           m.snapshot.match;
@@ -1026,7 +961,6 @@ export class Room {
             this.snapshot.match ||
             this.snapshot.cardMatch ||
             this.snapshot.raceMatch ||
-            this.snapshot.rpsMatch ||
             this.snapshot.chessMatch ||
             this.snapshot.mafiaMatch ||
             this.snapshot.businessMatch ||
@@ -1048,7 +982,6 @@ export class Room {
         this.snapshot.match ||
         this.snapshot.cardMatch ||
         this.snapshot.raceMatch ||
-        this.snapshot.rpsMatch ||
         this.snapshot.chessMatch ||
         this.snapshot.mafiaMatch ||
         this.snapshot.businessMatch ||
@@ -1085,7 +1018,7 @@ export class Room {
     this.publish();
     return signalLink(
       {
-        version: 11,
+        version: 12,
         kind: 'offer',
         spectating,
         roomId: this.snapshot.roomId,
@@ -1180,7 +1113,6 @@ export class Room {
         this.snapshot.match ||
         this.snapshot.cardMatch ||
         this.snapshot.raceMatch ||
-        this.snapshot.rpsMatch ||
         this.snapshot.chessMatch ||
         this.snapshot.mafiaMatch ||
         this.snapshot.businessMatch ||
@@ -1231,7 +1163,6 @@ export class Room {
       this.snapshot?.businessMatch?.gameId ??
       this.snapshot?.mafiaMatch?.gameId ??
       this.snapshot?.chessMatch?.gameId ??
-      this.snapshot?.rpsMatch?.gameId ??
       this.snapshot?.raceMatch?.gameId ??
       this.snapshot?.cardMatch?.gameId ??
       this.snapshot?.match?.gameId ??
@@ -1257,7 +1188,6 @@ export class Room {
           'business',
           'mafia',
           'chess',
-          'rps',
           'tictactoe',
           'connect-four',
           'crazy-eights',
@@ -1265,7 +1195,7 @@ export class Room {
           'snakes-ladders',
           'ludo',
         ].includes(gameId)) ||
-      (['chess', 'rps', 'tictactoe', 'connect-four', 'crazy-eights'].includes(
+      (['chess', 'tictactoe', 'connect-four', 'crazy-eights'].includes(
         gameId,
       ) &&
         s.members.length !== 2) ||
@@ -1328,14 +1258,12 @@ export class Room {
         s.businessMatch?.round ??
         s.mafiaMatch?.round ??
         s.chessMatch?.round ??
-        s.rpsMatch?.round ??
         s.raceMatch?.round ??
         s.cardMatch?.round ??
         s.match?.round ??
         -1) + 1,
     );
     s.nextRound = round + 1;
-    this.privateRps = null;
     this.privateMafia = null;
     this.privateBusiness = null;
     this.privateIsland = null;
@@ -1344,7 +1272,6 @@ export class Room {
     s.islandMatch = null;
     s.businessMatch = null;
     s.mafiaMatch = null;
-    s.rpsMatch = null;
     s.chessMatch = null;
     if (isChallenge(gameId)) {
       this.privateGame = null;
@@ -1414,18 +1341,6 @@ export class Room {
         round,
         revision: 0,
         game: newChess('pvp', 'w'),
-      };
-    } else if (gameId === 'rps') {
-      this.privateGame = null;
-      s.match = null;
-      s.cardMatch = null;
-      s.raceMatch = null;
-      this.privateRps = newRpsRoom();
-      s.rpsMatch = {
-        gameId: 'rps',
-        round,
-        revision: 0,
-        view: rpsView(this.privateRps, 0),
       };
     } else if (gameId === 'snakes-ladders' || gameId === 'ludo') {
       this.privateGame = null;
@@ -2081,96 +1996,7 @@ export class Room {
     }
     this.publish();
   }
-  rpsAction(action: unknown) {
-    const s = this.snapshot?.rpsMatch;
-    if (!s) return;
-    if (this.role === 'host')
-      this.commitRps(this.peerId, action, s.round, s.revision, s.view.turns);
-    else {
-      const peer = this.peers.values().next().value;
-      if (peer)
-        this.send(
-          {
-            type: 'rps-action',
-            action,
-            round: s.round,
-            revision: s.revision,
-            turns: s.view.turns,
-          },
-          peer,
-        );
-    }
-  }
-  private commitRps(
-    sender: string,
-    action: unknown,
-    round: number,
-    revision: number,
-    turns: number,
-  ) {
-    const room = this.snapshot,
-      match = room?.rpsMatch;
-    if (
-      !room ||
-      !match ||
-      !this.privateRps ||
-      !room.members.every((m) => m.connected) ||
-      match.round !== round ||
-      turns !== this.privateRps.turns
-    )
-      return;
-    // Independent throws can cross in flight after the other seat locks in.
-    // Bind to the throw round as well as the match so an old pick cannot replay.
-    const concurrentPick =
-      (action as { type?: string })?.type === 'pick' &&
-      this.privateRps.phase === 'picking' &&
-      this.privateRps.picks.some(Boolean) &&
-      revision === match.revision - 1;
-    if (match.revision !== revision && !concurrentPick) return;
-    const next = applyRpsRoom(
-      this.privateRps,
-      action,
-      room.members.findIndex((m) => m.id === sender),
-    );
-    if (!next) return;
-    this.privateRps = next;
-    match.revision++;
-    match.view = rpsView(next, 0);
-    this.publish();
-  }
-  private scheduleRps() {
-    clearTimeout(this.rpsTimer);
-    const room = this.snapshot,
-      match = room?.rpsMatch;
-    if (
-      this.role !== 'host' ||
-      !match ||
-      !this.privateRps ||
-      this.privateRps.phase !== 'countdown' ||
-      !room?.members.every((m) => m.connected)
-    )
-      return;
-    this.rpsTimer = setTimeout(
-      () => {
-        if (!this.privateRps || this.snapshot?.rpsMatch !== match) return;
-        const next = revealRpsRoom(this.privateRps);
-        if (!next) {
-          this.scheduleRps();
-          return;
-        }
-        this.privateRps = next;
-        match.revision++;
-        match.view = rpsView(next, 0);
-        if (rpsRoomDone(next))
-          this.recordResult('rps', match.round, [next.score[0] === 3 ? 0 : 1]);
-        this.publish();
-      },
-      Math.max(0, this.privateRps.deadline - Date.now()),
-    );
-  }
   leave() {
-    clearTimeout(this.rpsTimer);
-    this.privateRps = null;
     this.privateMafia = null;
     this.privateBusiness = null;
     this.privateIsland = null;
@@ -2183,6 +2009,7 @@ export class Room {
     this.pendingGuest = '';
     try {
       sessionStorage.removeItem(BACKUP);
+      sessionStorage.removeItem(RECENT_BACKUP);
       sessionStorage.removeItem(CONNECTIONS_BACKUP);
       sessionStorage.removeItem(SPECTATOR_BACKUP);
       sessionStorage.removeItem(STANDINGS_BACKUP);

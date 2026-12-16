@@ -138,7 +138,7 @@ test('a spectator watches a full win, recovers with the host, and never blocks t
   }
 });
 
-for (const game of ['uno', 'rps', 'mafia', 'business', 'catan'] as const) {
+for (const game of ['uno', 'mafia', 'business', 'catan'] as const) {
   test(`spectator ${game} table renders only public information`, async ({
     page: host,
     browser,
@@ -207,11 +207,6 @@ for (const game of ['uno', 'rps', 'mafia', 'business', 'catan'] as const) {
         ).toBeVisible();
         await expect(
           viewer.getByRole('img', { name: /^Discard pile, top card/ }),
-        ).toBeVisible();
-      } else if (game === 'rps') {
-        await expect(viewer.locator('.rps-choices')).toBeHidden();
-        await expect(
-          viewer.getByRole('heading', { name: 'Watching the secret throws' }),
         ).toBeVisible();
       } else if (game === 'mafia') {
         await expect(

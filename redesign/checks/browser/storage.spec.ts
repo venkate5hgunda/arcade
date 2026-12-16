@@ -164,7 +164,7 @@ test('separate game tabs preserve each other and the open shelf refreshes recent
   await expect(shelf.locator('.recent-links')).toContainText('Connect Four');
   await page.evaluate(() => {
     const saved = JSON.parse(localStorage.getItem('arcade:game.sessions')!);
-    saved.rps = { state: {}, savedAt: 1 };
+    saved['retired-game'] = { state: {}, savedAt: 1 };
     localStorage.setItem('arcade:game.sessions', JSON.stringify(saved));
   });
   await cell(page, 1, 2).click();

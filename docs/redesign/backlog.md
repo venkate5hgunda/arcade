@@ -42,7 +42,7 @@ reference; the redesign builds clean, typed equivalents.
 - [x] **8-Ball Pool (G05):** native table, physical shots, house rules, inspection and stable-table recovery.
 - [x] **Taboo (G02):** covered clues, team scoring and deadline recovery.
 - [x] **Show (G01):** covered chits, simultaneous passes and slap-order scoring.
-- [x] **Rock Paper Scissors (G15):** secret local throws, computer, 3/5/7-win matches, countdown recovery and private two-browser rooms.
+- [x] ~~**Rock Paper Scissors (G15):** secret local throws, computer, 3/5/7-win matches, countdown recovery and private two-browser rooms.~~ Retired from the shelf and rooms (GitHub #26); protocol v12 safely drops old RPS matches.
 - [x] **Dumb Charades (G14):** team rotation, timed acting, classic prompts and filtered Telugu movies with recovery.
 - [x] **Imposter (G12):** original words, decoys, secret cards, private ballots, Classic/Pair options and legacy recovery.
 - [x] **Mafia (G13):** 5–10-player private rooms, host-held roles, night/vote phases, private clues and recovery.

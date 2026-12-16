@@ -133,16 +133,6 @@ export const GAMES = [
     description: 'Act out words and phrases without speaking. Teams race to guess before the timer runs out.',
   },
   {
-    id: 'rps',
-    name: 'Rock Paper Scissors',
-    tagline: 'Best of, quick match',
-    players: { min: 1, max: 2, type: 'local-multiplayer' },
-    category: 'Party',
-    color: '#f43f5e',
-    icon: 'tabler:hand-rock',
-    description: 'The timeless hand-game showdown. Play a friend pass-and-play or battle the computer.',
-  },
-  {
     id: 'blackjack',
     name: 'Blackjack',
     tagline: 'Beat the house to 21',

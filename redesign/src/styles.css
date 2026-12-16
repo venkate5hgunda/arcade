@@ -2181,29 +2181,90 @@ select:focus-visible {
   font-weight: 700;
   font-size: 14px;
 }
-.race-die {
+.race-die-slot {
   display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 12px;
-  background: #f6f7f9;
-  color: #141821;
-  font-size: 40px;
-  line-height: 1;
+  gap: 4px;
+  justify-items: center;
+}
+/* Physics dice tabletop, shared with the root app's dice engine styling. */
+.arcade-die-arena {
+  position: relative;
+  display: block;
+  width: 172px;
+  height: 100px;
+  overflow: hidden;
+  border: 3px solid #917756;
+  border-radius: 16px;
+  background: radial-gradient(ellipse, #217266, #143c3f);
   box-shadow:
-    0 4px 0 #d3bd9d,
-    0 7px 10px #0004;
+    inset 0 3px 15px #0008,
+    0 4px 0 #523f33;
+  perspective: 700px;
 }
-.race-die.rolling {
-  animation: race-roll 0.4s ease-in-out infinite alternate;
+.arcade-die {
+  --die-size: 41px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--die-size);
+  height: var(--die-size);
+  color: #111827;
+  transform: translate3d(65px, 29px, 0);
+  transform-style: preserve-3d;
 }
-@keyframes race-roll {
-  from {
-    transform: rotate(-10deg) translateY(0);
-  }
-  to {
-    transform: rotate(12deg) translateY(-5px);
+.arcade-die-cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.arcade-die-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  border: 2px solid #17212f;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow:
+    inset 3px 3px 2px #ffffff,
+    0 4px 10px #0005;
+  backface-visibility: hidden;
+}
+.arcade-die-face-1 {
+  transform: translateZ(calc(var(--die-size) / 2));
+}
+.arcade-die-face-2 {
+  transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2));
+}
+.arcade-die-face-3 {
+  transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2));
+}
+.arcade-die-face-4 {
+  transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2));
+}
+.arcade-die-face-5 {
+  transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2));
+}
+.arcade-die-face-6 {
+  transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2));
+}
+.arcade-pip {
+  width: 49%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #17212f;
+  box-shadow: inset 0 1px 2px #fff8;
+}
+.arcade-pip-hidden {
+  visibility: hidden;
+}
+.arcade-die.is-settled {
+  animation: die-landing 0.22s ease-out;
+}
+@keyframes die-landing {
+  50% {
+    filter: brightness(1.22);
   }
 }
 .race-scroll {
@@ -2402,7 +2463,7 @@ select:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .race-die.rolling,
+  .arcade-die.is-settled,
   .ludo-token.movable {
     animation: none;
   }
@@ -2457,6 +2518,34 @@ select:focus-visible {
 .wordle-key.absent {
   background: #d3d6d8;
   color: #232a35;
+}
+/* Wordle setup enrichment: a compact example board and scoring legend so the
+   setup screen explains the game before play starts. */
+.wordle-setup-preview {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-radius: 1.4rem;
+  background: linear-gradient(145deg, #315e58, #183e40);
+  color: #f6f7f9;
+}
+.wordle-preview-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  max-width: 13rem;
+  margin: 0.75rem auto;
+}
+.wordle-preview-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+.wordle-preview-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
 }
 .wordle-form {
   display: flex;
@@ -2951,90 +3040,9 @@ select:focus-visible {
   }
 }
 
-/* Secret throws stay out of the rendered table until the countdown finishes. */
-.rps-table {
-  padding: 1.5rem 0;
-  min-height: 230px;
-  display: grid;
-  place-items: center;
-}
-.rps-choices {
-  display: flex;
-  gap: 1rem;
-  width: 100%;
-  justify-content: center;
-}
-.rps-choices button {
-  display: grid;
-  gap: 0.7rem;
-  place-items: center;
-  min-width: 0;
-  flex: 1;
-  max-width: 180px;
-  padding: 1.3rem 0.4rem;
-  border: 2px solid #a7473b;
-  border-radius: 24px;
-  background: #fff0cf;
-  color: #48251e;
-  font-weight: 800;
-  box-shadow: 0 6px 0 #a7473b;
-}
-.rps-choices button:hover {
-  background: #ffdc83;
-  transform: translateY(-3px);
-}
 @media (prefers-reduced-motion: reduce) {
-  .simon-pad.active,
-  .rps-choices button:hover {
+  .simon-pad.active {
     transform: none;
-  }
-}
-.rps-choices button span {
-  font-size: clamp(2rem, 7vw, 4.5rem);
-}
-.rps-arena {
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-  width: 100%;
-}
-.rps-arena > div {
-  display: grid;
-  gap: 0.8rem;
-  text-align: center;
-  padding: 1rem;
-  border-radius: 24px;
-}
-.rps-arena span {
-  font-size: clamp(3rem, 10vw, 6rem);
-}
-.rps-winning {
-  background: #ffe085;
-  color: #48251e;
-  box-shadow: 0 0 0 3px #a7473b;
-}
-.rps-count,
-.rps-covered {
-  text-align: center;
-}
-.rps-count > span {
-  display: block;
-  font-size: 3rem;
-}
-.rps-count strong {
-  display: block;
-  font-size: 3rem;
-}
-.rps-covered {
-  font-size: 6rem;
-  color: #de5c43;
-}
-@media (max-width: 480px) {
-  .rps-choices {
-    gap: 0.6rem;
-  }
-  .rps-arena {
-    gap: 0.5rem;
   }
 }
 
@@ -3956,6 +3964,38 @@ select:focus-visible {
 .bee-cell:focus-visible {
   background: #ffb5c6;
 }
+/* Swipe-to-compose trail and live word preview. */
+.bee-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.bee-trail polyline {
+  stroke: #e8a13c;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  vector-effect: non-scaling-stroke;
+}
+.bee-cell.active {
+  background: #ffd474;
+  color: #1a1d23;
+}
+.bee-preview {
+  margin: 0.4rem auto 0;
+  max-width: 24rem;
+  text-align: center;
+  color: var(--muted, #5a6270);
+}
+.bee-preview b {
+  color: inherit;
+  font-size: 1.15em;
+  letter-spacing: 0.12em;
+}
 .challenge-form {
   display: grid;
   gap: 0.8rem;
@@ -4409,4 +4449,42 @@ select:focus-visible {
   .strands-paths .span-line {
     animation: none;
   }
+}
+
+/* Mini Crossword and Sudoku paint their grids on the page surface; mirror the
+   light paper with a themed panel so both grids stay legible in dark mode. */
+:root[data-theme='dark'] .mini-grid {
+  background: var(--line);
+  border-color: #05070a;
+}
+:root[data-theme='dark'] .mini-cell {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .mini-cell input {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .mini-cell span {
+  color: var(--muted);
+}
+:root[data-theme='dark'] .sudoku-grid {
+  background: var(--line);
+  border-color: var(--paper);
+}
+:root[data-theme='dark'] .sudoku-grid button {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--accent);
+}
+:root[data-theme='dark'] .sudoku-grid button.given {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .sudoku-grid button.box-right,
+:root[data-theme='dark'] .sudoku-grid button.box-bottom {
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+:root[data-theme='dark'] .sudoku-notes small {
+  color: var(--muted);
 }

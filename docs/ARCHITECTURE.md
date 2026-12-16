@@ -76,8 +76,8 @@ Gameplay pauses until selected seats reconnect. Transient WebRTC disconnects
 have a recovery window before manual re-invitation is needed
 (`js/multiplayer.js`, `test/multiplayer.test.js`).
 
-Eleven games support rooms: Business, Chess, Connect Four, Crazy Eights,
-Island Charter, Ludo, Mafia, Rock Paper Scissors, Snakes & Ladders,
+Ten games support rooms: Business, Chess, Connect Four, Crazy Eights,
+Island Charter, Ludo, Mafia, Snakes & Ladders,
 Tic-Tac-Toe and UNO-inspired.
 Public-board games synchronize actions or host snapshots. Island Charter,
 Crazy Eights, Mafia and UNO-inspired keep hidden game state on the host and
@@ -132,7 +132,6 @@ sharing a screen.
 | Imposter (`games/imposter.js`) | No | Roles, secret reveal, prompt category and round state. |
 | Mafia (`games/mafia.js`, `games/mafia-engine.js`) | Yes, private views | 5–10 players; host-owned roles, night actions, secret votes and detective clues. [Rules](rules/mafia.md). |
 | Dumb Charades (`games/dumb-charades.js`) | No | Prompt, actor/team, timer and round. |
-| Rock Paper Scissors (`games/rps.js`) | Yes | Picks, round, score and winner. |
 | Blackjack (`games/blackjack.js`) | No | Deck, player/dealer hands, stake and phase. |
 | Crazy Eights (`games/crazy-eights.js`) | Yes, private views | Host deck/hands, wild suit, turn and revisioned actions. |
 | UNO-inspired (`games/uno.js`) | Yes, private views | 2–20 seats; host deck/hands, color, penalties, callout/challenge and revisioned actions. Above ten players it shuffles two decks. |

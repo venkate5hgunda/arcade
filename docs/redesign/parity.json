@@ -560,27 +560,6 @@
       ]
     },
     {
-      "id": "G15",
-      "title": "Rock Paper Scissors",
-      "category": "Party",
-      "status": "implemented",
-      "sources": [
-        "games/rps.js",
-        "js/game-catalog.js",
-        "docs/games.md"
-      ],
-      "acceptance": [
-        "One/two-player local modes and room duel; simultaneous hidden choices, reveal, win/draw scoring and replay.",
-        "Preserve catalog player range 1\u20132; full rules/options and transitions in the cited game are the baseline."
-      ],
-      "baselineTests": [],
-      "implementationTests": [
-        "redesign/checks/unit/rps.check.ts",
-        "redesign/checks/unit/room.check.ts",
-        "redesign/checks/browser/rps.spec.ts"
-      ]
-    },
-    {
       "id": "G16",
       "title": "Blackjack",
       "category": "Cards",

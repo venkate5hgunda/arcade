@@ -7,7 +7,6 @@ import { validHockey } from './hockey.ts';
 import { validImposter } from './imposter.ts';
 import { validCharades } from './charades.ts';
 import { validChess } from './chess.ts';
-import { validRps } from './rps.ts';
 import { validShow } from './show.ts';
 import { validTaboo } from './taboo.ts';
 import { validWhack } from './whack.ts';
@@ -31,7 +30,6 @@ export function validCheckpoint(id: string, state: unknown): boolean {
   if (id === 'imposter') return validImposter(state);
   if (id === 'dumb-charades') return validCharades(state);
   if (id === 'chess') return validChess(state);
-  if (id === 'rps') return validRps(state);
   if (id === 'show-star') return validShow(state);
   if (id === 'taboo') return validTaboo(state);
   if (id === 'whack-a-mole') return validWhack(state);
@@ -56,7 +54,6 @@ export const roomGameIds = new Set([
   'business',
   'mafia',
   'chess',
-  'rps',
   'tictactoe',
   'connect-four',
   'crazy-eights',

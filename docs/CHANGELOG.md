@@ -5,6 +5,22 @@ building Arcade, so no context is lost between sessions.
 
 ## Unreleased
 
+- Add optional player names in Show Star setup; blank names fall back to Player 1, Player 2, etc., and survive handoffs, scores and reloads.
+
+- Reset the Quoridor board to Move pawn on every turn and clear leftover wall previews between turns.
+
+- Add swipe-to-compose input to Spelling Bee with a visible pointer trail and live selected-word preview, alongside the existing tap, keyboard and submit paths.
+
+- Add spring-simulated chain animation to Letter Boxed so traced connections move fluidly between letter sides; reduced motion snaps directly.
+
+- Give Snakes & Ladders and Ludo a shared physics-based dice engine: the die tumbles, rebounds off the arena walls, loses momentum and settles on the authoritative face with a suspense delay and landing animation. The root app's hand-rolled die is ported, not a new dependency; roll values still come from game state.
+
+- Replace Rock Paper Scissors with a retire-only policy in both apps: remove it from catalogs, help, sessions, rooms and service-worker precaches; delete its modules, artwork and tests. Room protocol v12 restores v1–v11 backups into fresh invitations and safely drops retired-game matches; old links and v11 backups with RPS matches are rejected with reload guidance. Root and redesign caches bump to v86 and v12 respectively.
+
+- Enrich the Wordle setup screen with a compact example board, scoring legend and an offline-practice note.
+
+- Keep Mini Crossword and Sudoku on app-consistent light/dark surfaces using the shared design tokens.
+
 - Preserve full text contrast throughout word, letter and menu motion; add a mid-animation accessibility check.
 
 - Keep Mafia role-dependent action panels and revealed player tags readable in both themes; verify every private seat in the multi-browser accessibility check.

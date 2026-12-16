@@ -310,7 +310,7 @@ test('all seven new games synchronize over real rooms and Sudoku survives a host
   async function state() {
     return host.evaluate(
       () =>
-        JSON.parse(sessionStorage.getItem('arcade:redesign:room:v11')!).snapshot
+        JSON.parse(sessionStorage.getItem('arcade:redesign:room:v12')!).snapshot
           .challengeMatch.game,
     );
   }

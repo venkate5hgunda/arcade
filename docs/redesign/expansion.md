@@ -1,6 +1,6 @@
 # New games from Todoist
 
-The production shelf now has 34 games, including the eight Todoist additions. Each addition includes native local play and private-room multiplayer. Games remain serverless and offline-capable. Puzzle content is original and bundled; no external daily feed is used.
+The production shelf now has 33 games, including the eight Todoist additions. Each addition includes native local play and private-room multiplayer. Games remain serverless and offline-capable. Puzzle content is original and bundled; no external daily feed is used.
 
 ## Connections
 
@@ -40,7 +40,7 @@ Two players race pawns on a 9×9 board with ten walls each. Orthogonal moves, st
 
 The six cooperative additions support 2–20 room players; Quoridor requires exactly two. Selections stay local, while accepted actions are validated by the host against the round, revision and active seat. Spectators receive public state and cannot act. Player disconnects pause play, spectator disconnects do not, and tab-scoped host backups restore exact game progress. Solo/local checkpoints retain the common saved-session envelope with a 24-hour inactivity expiry.
 
-Protocol v11 rejects older invitation links with reload guidance and restores valid v1–v10 host backups using fresh invitations. The original 26-game source inventory remains frozen; requirements G27–G34 describe the additions. All new covers are distinct inspected local assets in the [artwork manifest](artwork-manifest.json).
+Protocol v12 rejects older invitation links with reload guidance and restores valid v1–v11 host backups using fresh invitations, except matches for retired games, which are safely dropped. The original 26-game source inventory remains frozen; requirements G27–G34 describe the additions. All new covers are distinct inspected local assets in the [artwork manifest](artwork-manifest.json).
 
 Automated evidence includes complete seeded rule runs, unique Sudoku solutions, Quoridor path/geometry checks, all-game spectator/20-seat tests, and actual desktop Chromium/mobile WebKit room synchronization with host reload. Browser tests also exercise narrow 320px layouts, original game aliases, accessibility and the complete offline asset graph. Physical-device installation, camera/audio/haptic behavior and separate-network connectivity retain the existing [release limitations](release-qualification.md).
 

@@ -15,7 +15,7 @@ const ICE_TIMEOUT = 20000;
 const CONNECT_TIMEOUT = 20000;
 const ID = /^[a-f0-9-]{36}$/i;
 const GAME_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
-const REMOTE_GAMES = new Set(['tictactoe', 'connect-four', 'chess', 'rps', 'snakes-ladders', 'ludo', 'catan', 'uno', 'crazy-eights', 'business', 'mafia']);
+const REMOTE_GAMES = new Set(['tictactoe', 'connect-four', 'chess', 'snakes-ladders', 'ludo', 'catan', 'uno', 'crazy-eights', 'business', 'mafia']);
 const GROUP_GAMES = new Set(['snakes-ladders', 'ludo', 'catan', 'uno', 'business', 'mafia']);
 const PRIVATE_GAMES = new Set(['catan', 'uno', 'crazy-eights', 'business', 'mafia']);
 const PUBLIC_GAMES = new Set([...REMOTE_GAMES].filter(id => !PRIVATE_GAMES.has(id)));

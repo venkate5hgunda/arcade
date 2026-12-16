@@ -441,7 +441,7 @@ test('only supported catalog games can start remotely and room restart resets se
   const guestIds = Array.from({ length: 3 }, () => crypto.randomUUID());
   host.members.push(...guestIds.map((id, index) =>
     ({ id, name: `Guest ${index + 1}`, connected: true, admitted: true })));
-  for (const game of ['tictactoe', 'connect-four', 'chess', 'rps', 'crazy-eights']) {
+  for (const game of ['tictactoe', 'connect-four', 'chess', 'crazy-eights']) {
     host.startGame(game, [host.peerId, guestIds[0]]);
     assert.equal(host.activeGame.id, game);
     assert.equal(host.activeGame.playerIds.length, 2);
@@ -765,7 +765,7 @@ test('every public room game restores a host snapshot and resyncs a returning se
     removeItem(key) { saved.delete(key); },
   };
   try {
-    for (const id of ['tictactoe', 'connect-four', 'chess', 'rps', 'snakes-ladders', 'ludo']) {
+    for (const id of ['tictactoe', 'connect-four', 'chess', 'snakes-ladders', 'ludo']) {
       const host = new MultiplayerRoom();
       let original, recovered, returning;
       try {
@@ -901,7 +901,7 @@ test('host records each round once, retains results across games, and resets on 
   assert.throws(() => host.recordResult('chess', 0, 'one'), /active game/);
   host.startGame('chess', [host.peerId, guestId]);
   for (const [game, winner, key, error] of [
-    ['rps', 0, 'one', /active game/], ['chess', 2, 'one', /Winner/],
+    ['connect-four', 0, 'one', /active game/], ['chess', 2, 'one', /Winner/],
     ['chess', -1, 'one', /Winner/], ['chess', 0.5, 'one', /Winner/],
     ['chess', [0, 1], 'one', /Winner/],
     ['chess', undefined, 'one', /Winner/], ['chess', 0, '', /Round key/],
@@ -917,11 +917,11 @@ test('host records each round once, retains results across games, and resets on 
   assert.throws(() => host.recordResult('chess', 0, 'one'), /active game/);
   host.startGame('chess', [host.peerId, guestId]);
   assert.equal(host.recordResult('chess', 1, 'one'), true, 'new game generation reuses local key');
-  host.startGame('rps', [host.peerId, guestId]);
-  assert.equal(host.recordResult('rps', null, 'one'), true);
+  host.startGame('snakes-ladders', [host.peerId, guestId]);
+  assert.equal(host.recordResult('snakes-ladders', null, 'one'), true);
   assert.deepEqual(host.stats.games, [
     { id: 'chess', wins: 3, losses: 3, draws: 2 },
-    { id: 'rps', wins: 0, losses: 0, draws: 2 },
+    { id: 'snakes-ladders', wins: 0, losses: 0, draws: 2 },
   ]);
   host.close();
   assert.deepEqual(host.stats, { games: [], players: [] });

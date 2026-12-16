@@ -61,7 +61,7 @@ versions, without relying on unreliable programmatic switch clicks.
 
 Choose Connections to solve one word-grouping puzzle together with 2–20 players. Each player selects words on their own screen; submitting shares the guess, solved groups and mistake budget. The host validates every submission. Spectators watch, and a disconnected player pauses submissions until reconnect. A solved puzzle credits a team win to every player; four mistakes record a team loss. The host can start a practice puzzle or return to the lobby.
 
-Current rooms use protocol v11. Everyone needs the same app version and fresh invitation links. Host backups from v1–v10 still restore with fresh v11 invitations; old links are rejected with reload guidance.
+Current rooms use protocol v12. Everyone needs the same app version and fresh invitation links. Host backups from v1–v11 still restore with fresh v12 invitations; old links and retired-game matches are rejected with reload guidance.
 
 ## New cooperative puzzles and Quoridor
 
